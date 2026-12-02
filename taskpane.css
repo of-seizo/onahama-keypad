@@ -1,0 +1,203 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+    padding: 10px;
+
+    background: #f4f6f9;
+
+    font-family:
+        "Yu Gothic UI",
+        "Meiryo",
+        sans-serif;
+}
+
+.container {
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+header {
+
+    background: #ffffff;
+
+    border-radius: 10px;
+
+    padding: 12px;
+
+    box-shadow:
+        0 2px 4px
+        rgba(0,0,0,0.08);
+}
+
+header h1 {
+
+    margin: 0;
+
+    font-size: 20px;
+
+    color: #1f2937;
+}
+
+#status {
+
+    margin-top: 6px;
+
+    font-size: 13px;
+
+    color: #2563eb;
+
+    font-weight: bold;
+}
+
+.error {
+
+    color: #dc2626 !important;
+}
+
+.display {
+
+    background: #ffffff;
+
+    border: 2px solid #2563eb;
+
+    border-radius: 12px;
+
+    padding: 12px;
+
+    box-shadow:
+        0 2px 4px
+        rgba(0,0,0,0.08);
+}
+
+#mode {
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+    color: #2563eb;
+
+    margin-bottom: 8px;
+}
+
+#value {
+
+    text-align: right;
+
+    font-size: 38px;
+
+    font-weight: bold;
+
+    min-height: 48px;
+
+    color: #111827;
+}
+
+.keypad {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 8px;
+}
+
+.keypad button {
+
+    height: 72px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background: white;
+
+    font-size: 28px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 2px 4px
+        rgba(0,0,0,0.1);
+
+    transition:
+        transform 0.1s,
+        background 0.2s;
+}
+
+.keypad button:hover {
+
+    background: #eff6ff;
+}
+
+.keypad button:active {
+
+    transform: scale(0.96);
+}
+
+.keypad button:disabled {
+
+    background: #d1d5db;
+
+    cursor: not-allowed;
+
+    opacity: 0.7;
+}
+
+.wide {
+
+    grid-column: span 2;
+}
+
+.enter {
+
+    grid-column: span 2;
+
+    background: #2563eb !important;
+
+    color: white;
+}
+
+.enter:hover {
+
+    background: #1d4ed8 !important;
+}
+
+.rule {
+
+    background: white;
+
+    border-radius: 10px;
+
+    padding: 10px;
+
+    box-shadow:
+        0 2px 4px
+        rgba(0,0,0,0.08);
+}
+
+.rule ul {
+
+    margin: 0;
+
+    padding-left: 18px;
+}
+
+.rule li {
+
+    margin-bottom: 6px;
+
+    font-size: 13px;
+
+    color: #374151;
+}

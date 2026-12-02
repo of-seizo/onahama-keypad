@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>受注一覧テンキー</title>
+
+    <link
+        rel="stylesheet"
+        href="taskpane.css">
+
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+
+            <h1>受注一覧テンキー</h1>
+
+            <div id="status">
+                セルを選択してください
+            </div>
+
+        </header>
+
+        <section class="display">
+
+            <div id="mode">
+                対象外
+            </div>
+
+            <div id="value">
+                -
+            </div>
+
+        </section>
+
+        <section class="keypad">
+
+            <button data-key="7">7</button>
+            <button data-key="8">8</button>
+            <button data-key="9">9</button>
+            <button id="back">⌫</button>
+
+            <button data-key="4">4</button>
+            <button data-key="5">5</button>
+            <button data-key="6">6</button>
+            <button id="clear">C</button>
+
+            <button data-key="1">1</button>
+            <button data-key="2">2</button>
+            <button data-key="3">3</button>
+            <button id="dot">.</button>
+
+            <button
+                class="wide"
+                data-key="0">
+                0
+            </button>
+
+            <button
+                class="enter"
+                id="commit">
+                入力
+            </button>
+
+        </section>
+
+        <section class="rule">
+
+            <ul>
+
+                <li>
+                    生産第一トン数は入力不可
+                </li>
+
+                <li>
+                    トン数は小数3桁まで
+                </li>
+
+                <li>
+                    残数は整数のみ
+                </li>
+
+                <li>
+                    入力後は次セルへ移動
+                </li>
+
+            </ul>
+
+        </section>
+
+    </div>
+
+    <script src="taskpane.js"></script>
+
+</body>
+
+</html>
