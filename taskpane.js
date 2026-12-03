@@ -1,6 +1,7 @@
 let buffer = "";
 let target = null;
 let mode = null;
+let currentAddress = "";
 
 Office.onReady((info) => {
 
@@ -76,16 +77,36 @@ async function refreshSelection() {
 
     await Excel.run(async (context) => {
 
+        const sheet =
+            context.workbook.worksheets.getActiveWorksheet();
+
         const range =
             context.workbook.getSelectedRange();
+
+        sheet.load("name");
 
         range.load([
             "address",
             "rowIndex",
-            "columnIndex"
+            "columnIndex",
+            "values"
         ]);
 
         await context.sync();
+
+        if (sheet.name !== "受注一覧") {
+
+            mode = null;
+
+            setStatus(
+                "受注一覧シートで使用してください",
+                true
+            );
+
+            updateDisplay();
+
+            return;
+        }
 
         const row =
             range.rowIndex + 1;
@@ -93,64 +114,140 @@ async function refreshSelection() {
         const col =
             range.columnIndex + 1;
 
-        let currentMode = "対象外";
+        const address =
+            range.address;
 
-        // 生産第一
+        /*
+         * 同じセルなら再判定しない
+         */
+        if (
+            currentAddress === address &&
+            target !== null
+        ) {
+
+            return;
+        }
+
+        currentAddress =
+            address;
+
+        target = {
+            address: address
+        };
+
+        /*
+         * セルが変わった時だけ
+         * 値を読み込む
+         */
+        const value =
+            range.values[0][0];
+
+        if (
+            value !== null &&
+            value !== undefined &&
+            value !== ""
+        ) {
+
+            buffer =
+                String(value);
+
+        } else {
+
+            buffer = "";
+        }
+
+        /*
+         * C列以降
+         */
+        if (col < 3) {
+
+            mode = null;
+
+            setStatus(
+                "入力対象外列",
+                true
+            );
+
+            updateDisplay();
+
+            return;
+        }
+
+        const isTonColumn =
+            col % 2 === 1;
+
+        const isRemainColumn =
+            col % 2 === 0;
+
+        /*
+         * 生産第一
+         */
         if (
             row >= 6 &&
             row <= 55
         ) {
 
-            // D,F,H...
-            if (col % 2 === 0) {
+            if (isRemainColumn) {
 
                 mode = "remain";
-                currentMode = "残数";
 
             } else {
 
                 mode = null;
-                currentMode =
-                    "生産第一トン数禁止";
+
+                setStatus(
+                    "生産第一は残数のみ入力可能",
+                    true
+                );
+
+                updateDisplay();
+
+                return;
             }
         }
 
-        // 生産第二
+        /*
+         * 生産第二
+         */
         else if (
             row >= 57 &&
             row <= 96
         ) {
 
-            if (col % 2 === 0) {
+            if (isTonColumn) {
 
-                mode = "remain";
-                currentMode = "残数";
+                mode = "ton";
 
             } else {
 
-                mode = "ton";
-                currentMode = "トン数";
+                mode = "remain";
             }
-
-        } else {
-
-            mode = null;
         }
 
-        target = {
-            address: range.address
-        };
+        else {
+
+            mode = null;
+
+            setStatus(
+                "対象外行",
+                true
+            );
+
+            updateDisplay();
+
+            return;
+        }
 
         setStatus(
-            `セル:${range.address}
-             行:${row}
-             列:${col}
-             判定:${currentMode}`
+            mode === "ton"
+                ? "トン数入力"
+                : "残数入力"
         );
 
         updateDisplay();
 
     });
+
 }
 
 function append(key) {
@@ -190,7 +287,10 @@ function append(key) {
 
     buffer += key;
 
-    updateDisplay();
+    document.getElementById(
+    "value"
+    ).textContent = buffer;
+
 }
 
 function clearBuffer() {
@@ -349,6 +449,8 @@ async function commitValue() {
         setStatus(
             "入力完了"
         );
+
+        currentAddress = "";
 
     } catch(e) {
 
