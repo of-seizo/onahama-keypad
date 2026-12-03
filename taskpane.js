@@ -3,26 +3,15 @@ let target = null;
 let mode = null;
 let currentAddress = "";
 
-Office.onReady((info) => {
-
-    const status =
-        document.getElementById("status");
-
-    status.textContent =
-        "Office起動";
+Office.onReady(async (info) => {
 
     if (info.host !== Office.HostType.Excel) {
-
-        status.textContent =
-            "Excelではありません";
-
         return;
     }
 
-    status.textContent =
-        "Excel接続OK";
-
     bindButtons();
+
+    await refreshSelection();
 
     setInterval(async () => {
 
@@ -30,19 +19,17 @@ Office.onReady((info) => {
 
             await refreshSelection();
 
-        }
-        catch (e) {
+        } catch (e) {
 
             console.error(e);
 
             setStatus(
-                "ERROR: " + e.message,
+                "ERROR : " + e.message,
                 true
             );
         }
 
-    }, 1000);
-
+    }, 500);
 });
 
 function bindButtons() {
@@ -51,26 +38,40 @@ function bindButtons() {
         .querySelectorAll("[data-key]")
         .forEach(btn => {
 
-            btn.onclick = () => {
-                append(btn.dataset.key);
-            };
+            btn.addEventListener(
+                "click",
+                () => append(btn.dataset.key)
+            );
+
         });
 
     document
         .getElementById("dot")
-        .onclick = () => append(".");
+        .addEventListener(
+            "click",
+            () => append(".")
+        );
 
     document
         .getElementById("clear")
-        .onclick = clearBuffer;
+        .addEventListener(
+            "click",
+            clearBuffer
+        );
 
     document
         .getElementById("back")
-        .onclick = backspace;
+        .addEventListener(
+            "click",
+            backspace
+        );
 
     document
         .getElementById("commit")
-        .onclick = commitValue;
+        .addEventListener(
+            "click",
+            commitValue
+        );
 }
 
 async function refreshSelection() {
@@ -78,10 +79,13 @@ async function refreshSelection() {
     await Excel.run(async (context) => {
 
         const sheet =
-            context.workbook.worksheets.getActiveWorksheet();
+            context.workbook
+                .worksheets
+                .getActiveWorksheet();
 
         const range =
-            context.workbook.getSelectedRange();
+            context.workbook
+                .getSelectedRange();
 
         sheet.load("name");
 
@@ -94,7 +98,9 @@ async function refreshSelection() {
 
         await context.sync();
 
-        if (sheet.name !== "受注一覧") {
+        if (
+            sheet.name !== "受注一覧"
+        ) {
 
             mode = null;
 
@@ -108,17 +114,11 @@ async function refreshSelection() {
             return;
         }
 
-        const row =
-            range.rowIndex + 1;
-
-        const col =
-            range.columnIndex + 1;
-
         const address =
             range.address;
 
         /*
-         * 同じセルなら再判定しない
+         * 同じセルなら何もしない
          */
         if (
             currentAddress === address &&
@@ -131,14 +131,16 @@ async function refreshSelection() {
         currentAddress =
             address;
 
+        const row =
+            range.rowIndex + 1;
+
+        const col =
+            range.columnIndex + 1;
+
         target = {
             address: address
         };
 
-        /*
-         * セルが変わった時だけ
-         * 値を読み込む
-         */
         const value =
             range.values[0][0];
 
@@ -157,7 +159,7 @@ async function refreshSelection() {
         }
 
         /*
-         * C列以降
+         * C列以降のみ
          */
         if (col < 3) {
 
@@ -187,9 +189,15 @@ async function refreshSelection() {
             row <= 55
         ) {
 
-            if (isRemainColumn) {
+            if (
+                isRemainColumn
+            ) {
 
                 mode = "remain";
+
+                setStatus(
+                    "生産第一 残数入力"
+                );
 
             } else {
 
@@ -214,13 +222,23 @@ async function refreshSelection() {
             row <= 96
         ) {
 
-            if (isTonColumn) {
+            if (
+                isTonColumn
+            ) {
 
                 mode = "ton";
+
+                setStatus(
+                    "生産第二 トン数入力"
+                );
 
             } else {
 
                 mode = "remain";
+
+                setStatus(
+                    "生産第二 残数入力"
+                );
             }
         }
 
@@ -237,12 +255,6 @@ async function refreshSelection() {
 
             return;
         }
-
-        setStatus(
-            mode === "ton"
-                ? "トン数入力"
-                : "残数入力"
-        );
 
         updateDisplay();
 
@@ -287,10 +299,10 @@ function append(key) {
 
     buffer += key;
 
-    document.getElementById(
-    "value"
-    ).textContent = buffer;
-
+    document
+        .getElementById("value")
+        .textContent =
+        buffer;
 }
 
 function clearBuffer() {
@@ -310,7 +322,9 @@ function backspace() {
 
 function updateDisplay() {
 
-    document.getElementById("mode").textContent =
+    document
+        .getElementById("mode")
+        .textContent =
 
         mode === "ton"
             ? "トン数"
@@ -318,14 +332,20 @@ function updateDisplay() {
             ? "残数"
             : "対象外";
 
-    document.getElementById("value").textContent =
+    document
+        .getElementById("value")
+        .textContent =
         buffer || "-";
 
-    document.getElementById("dot").disabled =
+    document
+        .getElementById("dot")
+        .disabled =
         mode !== "ton";
 
-    document.getElementById("commit").disabled =
-        !target;
+    document
+        .getElementById("commit")
+        .disabled =
+        !target || !mode;
 }
 
 async function commitValue() {
@@ -334,8 +354,20 @@ async function commitValue() {
 
         if (
             !target ||
+            !mode
+        ) {
+            return;
+        }
+
+        if (
             buffer === ""
         ) {
+
+            setStatus(
+                "数値を入力してください",
+                true
+            );
+
             return;
         }
 
@@ -347,7 +379,7 @@ async function commitValue() {
         ) {
 
             setStatus(
-                "数値を入力してください",
+                "数値形式エラー",
                 true
             );
 
@@ -366,9 +398,6 @@ async function commitValue() {
             return;
         }
 
-        /*
-         * 残数
-         */
         if (
             mode === "remain" &&
             !Number.isInteger(value)
@@ -382,9 +411,6 @@ async function commitValue() {
             return;
         }
 
-        /*
-         * トン数
-         */
         if (
             mode === "ton" &&
             !/^[0-9]+(\.[0-9]{0,3})?$/
@@ -399,49 +425,27 @@ async function commitValue() {
             return;
         }
 
- await Excel.run(async (context) => {
+        await Excel.run(async (context) => {
 
-    const sheet =
-        context.workbook
-            .worksheets
-            .getItem("受注一覧");
+            const range =
+                context.workbook
+                    .getSelectedRange();
 
-    const address =
-        target.address
-            .split("!")
-            .pop();
+            range.values =
+                [[value]];
 
-    const cell =
-        sheet.getRange(address);
+            if (
+                mode === "ton"
+            ) {
 
-    cell.values = [[value]];
+                range.numberFormat =
+                    [["0.000"]];
 
-    if (mode === "ton") {
+            } else {
 
-        cell.numberFormat =
-            [["0.000"]];
-
-    } else {
-
-        cell.numberFormat =
-            [["0"]];
-    }
-
-    await context.sync();
-
-});
-}
-
-            /*
-             * 次セルへ移動
-             */
-            const nextCell =
-                cell.getOffsetRange(
-                    0,
-                    1
-                );
-
-            nextCell.select();
+                range.numberFormat =
+                    [["0"]];
+            }
 
             await context.sync();
 
@@ -453,12 +457,13 @@ async function commitValue() {
 
         currentAddress = "";
 
-    } catch(e) {
+    } catch (e) {
 
         console.error(e);
 
         setStatus(
-            "ERROR : " + e.message,
+            "ERROR : " +
+            e.message,
             true
         );
     }
@@ -470,9 +475,9 @@ function setStatus(
 ) {
 
     const status =
-        document.getElementById("status");
-
-    if (!status) return;
+        document.getElementById(
+            "status"
+        );
 
     status.textContent =
         message;
