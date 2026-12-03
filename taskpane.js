@@ -42,20 +42,11 @@ async function refreshSelection() {
 
         await context.sync();
 
-        const row =
-            range.rowIndex + 1;
-
-        const col =
-            range.columnIndex + 1;
-
         setStatus(
-            `アドレス:${range.address}
-行:${row}
-列:${col}`
+            "選択:" +
+            range.address
         );
-
     });
-
 }
             
 function bindButtons() {
