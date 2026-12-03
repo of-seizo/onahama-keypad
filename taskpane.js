@@ -399,34 +399,37 @@ async function commitValue() {
             return;
         }
 
-        await Excel.run(async (context) => {
+ await Excel.run(async (context) => {
 
-            const sheet =
-                context.workbook.worksheets.getItem(
-                    "受注一覧"
-                );
+    const sheet =
+        context.workbook
+            .worksheets
+            .getItem("受注一覧");
 
-            const address =
-                target.address
-                    .split("!")
-                    .pop();
+    const address =
+        target.address
+            .split("!")
+            .pop();
 
-const cell =
-    sheet.getRange(address);
+    const cell =
+        sheet.getRange(address);
 
-cell.values = [[value]];
+    cell.values = [[value]];
 
-if (mode === "ton") {
+    if (mode === "ton") {
 
-    cell.setNumberFormat([
-        ["0.000"]
-    ]);
+        cell.numberFormat =
+            [["0.000"]];
 
-} else {
+    } else {
 
-    cell.setNumberFormat([
-        ["0"]
-    ]);
+        cell.numberFormat =
+            [["0"]];
+    }
+
+    await context.sync();
+
+});
 }
 
             /*
