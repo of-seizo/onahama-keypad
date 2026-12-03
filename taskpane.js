@@ -86,12 +86,70 @@ async function refreshSelection() {
 
         await context.sync();
 
-        setStatus(
-            "選択:" +
-            range.address
-        );
-    });
+        const row =
+            range.rowIndex + 1;
 
+        const col =
+            range.columnIndex + 1;
+
+        let currentMode = "対象外";
+
+        // 生産第一
+        if (
+            row >= 6 &&
+            row <= 55
+        ) {
+
+            // D,F,H...
+            if (col % 2 === 0) {
+
+                mode = "remain";
+                currentMode = "残数";
+
+            } else {
+
+                mode = null;
+                currentMode =
+                    "生産第一トン数禁止";
+            }
+        }
+
+        // 生産第二
+        else if (
+            row >= 57 &&
+            row <= 96
+        ) {
+
+            if (col % 2 === 0) {
+
+                mode = "remain";
+                currentMode = "残数";
+
+            } else {
+
+                mode = "ton";
+                currentMode = "トン数";
+            }
+
+        } else {
+
+            mode = null;
+        }
+
+        target = {
+            address: range.address
+        };
+
+        setStatus(
+            `セル:${range.address}
+             行:${row}
+             列:${col}
+             判定:${currentMode}`
+        );
+
+        updateDisplay();
+
+    });
 }
 
 function append(key) {
