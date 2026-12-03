@@ -5,31 +5,22 @@ let currentAddress = "";
 
 Office.onReady(async (info) => {
 
+    document.getElementById("status").textContent =
+        "Office Ready";
+
     if (info.host !== Office.HostType.Excel) {
         return;
     }
+
+    document.getElementById("status").textContent =
+        "Excel Ready";
 
     bindButtons();
 
     await refreshSelection();
 
-    setInterval(async () => {
+    setInterval(refreshSelection, 1000);
 
-        try {
-
-            await refreshSelection();
-
-        } catch (e) {
-
-            console.error(e);
-
-            setStatus(
-                "ERROR : " + e.message,
-                true
-            );
-        }
-
-    }, 500);
 });
 
 function bindButtons() {
