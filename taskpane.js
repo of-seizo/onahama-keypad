@@ -33,6 +33,9 @@ function bindButtons() {
 
 async function refreshSelection() {
 
+    console.log("row:", rowNumber);
+console.log("label:", rowLabel);
+console.log("address:", range.address);
     await Excel.run(async (context) => {
 
         const sheet = context.workbook.worksheets.getActiveWorksheet();
@@ -88,6 +91,7 @@ async function refreshSelection() {
 
             setStatus(
                 "生産第一のトン数は入力できません",
+                `ROW:${rowNumber} LABEL:${rowLabel}`
                 true
             );
 
