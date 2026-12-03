@@ -67,192 +67,38 @@ function bindButtons() {
 
 async function refreshSelection() {
 
-    document.getElementById("status").textContent =
-        "refreshSelection実行";
+    try {
 
-    await Excel.run(async (context) => {
+        document.getElementById("status").textContent =
+            "refreshSelection実行";
 
-        const sheet =
-            context.workbook
-                .worksheets
-                .getActiveWorksheet();
+        await Excel.run(async (context) => {
 
-        const range =
-            context.workbook
-                .getSelectedRange();
+            const sheet =
+                context.workbook.worksheets
+                    .getActiveWorksheet();
 
-        sheet.load("name");
+            sheet.load("name");
 
-        range.load([
-            "address",
-            "rowIndex",
-            "columnIndex",
-            "values"
-        ]);
-
-        await context.sync();
-
-        if (
-            sheet.name !== "受注一覧"
-        ) {
-
-            mode = null;
+            await context.sync();
 
             setStatus(
-                "受注一覧シートで使用してください",
-                true
+                "シート:" +
+                sheet.name
             );
 
-            updateDisplay();
+        });
 
-            return;
-        }
+    }
+    catch (e) {
 
-        const address =
-            range.address;
+        console.error(e);
 
-        /*
-         * 同じセルなら何もしない
-         */
-        if (
-            currentAddress === address &&
-            target !== null
-        ) {
-
-            return;
-        }
-
-        currentAddress =
-            address;
-
-        const row =
-            range.rowIndex + 1;
-
-        const col =
-            range.columnIndex + 1;
-
-        target = {
-            address: address
-        };
-
-        const value =
-            range.values[0][0];
-
-        if (
-            value !== null &&
-            value !== undefined &&
-            value !== ""
-        ) {
-
-            buffer =
-                String(value);
-
-        } else {
-
-            buffer = "";
-        }
-
-        /*
-         * C列以降のみ
-         */
-        if (col < 3) {
-
-            mode = null;
-
-            setStatus(
-                "入力対象外列",
-                true
-            );
-
-            updateDisplay();
-
-            return;
-        }
-
-        const isTonColumn =
-            col % 2 === 1;
-
-        const isRemainColumn =
-            col % 2 === 0;
-
-        /*
-         * 生産第一
-         */
-        if (
-            row >= 6 &&
-            row <= 55
-        ) {
-
-            if (
-                isRemainColumn
-            ) {
-
-                mode = "remain";
-
-                setStatus(
-                    "生産第一 残数入力"
-                );
-
-            } else {
-
-                mode = null;
-
-                setStatus(
-                    "生産第一は残数のみ入力可能",
-                    true
-                );
-
-                updateDisplay();
-
-                return;
-            }
-        }
-
-        /*
-         * 生産第二
-         */
-        else if (
-            row >= 57 &&
-            row <= 96
-        ) {
-
-            if (
-                isTonColumn
-            ) {
-
-                mode = "ton";
-
-                setStatus(
-                    "生産第二 トン数入力"
-                );
-
-            } else {
-
-                mode = "remain";
-
-                setStatus(
-                    "生産第二 残数入力"
-                );
-            }
-        }
-
-        else {
-
-            mode = null;
-
-            setStatus(
-                "対象外行",
-                true
-            );
-
-            updateDisplay();
-
-            return;
-        }
-
-        updateDisplay();
-
-    });
+        setStatus(
+            "ERROR:" + e.message,
+            true
+        );
+    }
 
 }
 
