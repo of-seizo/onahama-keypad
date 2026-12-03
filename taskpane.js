@@ -414,7 +414,7 @@ async function commitValue() {
 const cell =
     sheet.getRange(address);
 
-cell.setValue(value);
+cell.values = [[value]];
 
 if (mode === "ton") {
 
