@@ -1,7 +1,6 @@
 let buffer = "";
 let target = null;
 let mode = null;
-let currentSection = "";
 
 Office.onReady(async (info) => {
 
@@ -16,14 +15,20 @@ Office.onReady(async (info) => {
     setInterval(async () => {
 
         try {
+
             await refreshSelection();
-        }
-        catch (e) {
+
+        } catch (e) {
+
             console.error(e);
+
+            setStatus(
+                "ERROR : " + e.message,
+                true
+            );
         }
 
-    }, 1000);
-
+    }, 500);
 });
 
 function bindButtons() {
@@ -35,7 +40,6 @@ function bindButtons() {
             btn.onclick = () => {
                 append(btn.dataset.key);
             };
-
         });
 
     document
@@ -92,90 +96,18 @@ async function refreshSelection() {
         }
 
         const row =
-            range.rowIndex;
+            range.rowIndex + 1;
 
-        let label = "";
+        const col =
+            range.columnIndex + 1;
 
-        // 現在の項目判定
-        for (
-            let r = row;
-            r >= Math.max(0, row - 6);
-            r--
-        ) {
-
-            const cell =
-                sheet.getCell(r, 0);
-
-            cell.load("text");
-
-            await context.sync();
-
-            const text =
-                String(cell.text || "")
-                    .replace(/\s/g, "")
-                    .trim();
-
-            if (
-                text === "数量" ||
-                text === "トン数" ||
-                text === "残数"
-            ) {
-
-                label = text;
-                break;
-            }
-        }
-
-        // 生産第一・生産第二判定
-        currentSection = "";
-
-        for (
-            let r = row;
-            r >= 0;
-            r--
-        ) {
-
-            const cell =
-                sheet.getCell(r, 0);
-
-            cell.load("text");
-
-            await context.sync();
-
-            const text =
-                String(cell.text || "")
-                    .replace(/\s/g, "")
-                    .trim();
-
-            if (
-                text.includes("生産第一")
-            ) {
-
-                currentSection =
-                    "FIRST";
-
-                break;
-            }
-
-            if (
-                text.includes("生産第二")
-            ) {
-
-                currentSection =
-                    "SECOND";
-
-                break;
-            }
-        }
-
-        // 生産第一のトン数は禁止
-        if (
-            currentSection === "FIRST" &&
-            label === "トン数"
-        ) {
+        /*
+         * C列以降のみ対象
+         */
+        if (col < 3) {
 
             setStatus(
-                "生産第一のトン数は入力不可",
+                "入力対象外列",
                 true
             );
 
@@ -184,26 +116,63 @@ async function refreshSelection() {
             return;
         }
 
-        // 残数
+        /*
+         * 奇数列=C,E,G...
+         * 偶数列=D,F,H...
+         */
+        const isTonColumn =
+            col % 2 === 1;
+
+        const isRemainColumn =
+            col % 2 === 0;
+
+        /*
+         * 生産第一
+         */
         if (
-            label === "残数"
+            row >= 6 &&
+            row <= 55
         ) {
 
-            mode = "remain";
+            if (isRemainColumn) {
+
+                mode = "remain";
+
+            } else {
+
+                setStatus(
+                    "生産第一は残数のみ入力可能",
+                    true
+                );
+
+                updateDisplay();
+
+                return;
+            }
         }
 
-        // 生産第二以降のトン数
+        /*
+         * 生産第二
+         */
         else if (
-            label === "トン数"
+            row >= 57 &&
+            row <= 96
         ) {
 
-            mode = "ton";
+            if (isTonColumn) {
+
+                mode = "ton";
+
+            } else {
+
+                mode = "remain";
+            }
         }
 
         else {
 
             setStatus(
-                `対象外 (${label || "未判定"})`,
+                "対象外行",
                 true
             );
 
@@ -226,4 +195,249 @@ async function refreshSelection() {
         ) {
 
             buffer =
-           
+                String(value);
+
+        } else {
+
+            buffer = "";
+        }
+
+        setStatus(
+            `行:${row} 列:${col} ${
+                mode === "ton"
+                    ? "トン数"
+                    : "残数"
+            }`
+        );
+
+        updateDisplay();
+
+    });
+}
+
+function append(key) {
+
+    if (!mode) return;
+
+    if (
+        key === "." &&
+        mode !== "ton"
+    ) {
+        return;
+    }
+
+    if (
+        key === "." &&
+        buffer.includes(".")
+    ) {
+        return;
+    }
+
+    if (
+        mode === "ton" &&
+        buffer.includes(".")
+    ) {
+
+        const decimal =
+            buffer.split(".")[1];
+
+        if (
+            decimal &&
+            decimal.length >= 3
+        ) {
+
+            return;
+        }
+    }
+
+    buffer += key;
+
+    updateDisplay();
+}
+
+function clearBuffer() {
+
+    buffer = "";
+
+    updateDisplay();
+}
+
+function backspace() {
+
+    buffer =
+        buffer.slice(0, -1);
+
+    updateDisplay();
+}
+
+function updateDisplay() {
+
+    document.getElementById("mode").textContent =
+
+        mode === "ton"
+            ? "トン数"
+            : mode === "remain"
+            ? "残数"
+            : "対象外";
+
+    document.getElementById("value").textContent =
+        buffer || "-";
+
+    document.getElementById("dot").disabled =
+        mode !== "ton";
+
+    document.getElementById("commit").disabled =
+        !target;
+}
+
+async function commitValue() {
+
+    try {
+
+        if (
+            !target ||
+            buffer === ""
+        ) {
+            return;
+        }
+
+        const value =
+            Number(buffer);
+
+        if (
+            !Number.isFinite(value)
+        ) {
+
+            setStatus(
+                "数値を入力してください",
+                true
+            );
+
+            return;
+        }
+
+        if (
+            value < 0
+        ) {
+
+            setStatus(
+                "0以上を入力してください",
+                true
+            );
+
+            return;
+        }
+
+        /*
+         * 残数
+         */
+        if (
+            mode === "remain" &&
+            !Number.isInteger(value)
+        ) {
+
+            setStatus(
+                "残数は整数のみ",
+                true
+            );
+
+            return;
+        }
+
+        /*
+         * トン数
+         */
+        if (
+            mode === "ton" &&
+            !/^[0-9]+(\.[0-9]{0,3})?$/
+                .test(buffer)
+        ) {
+
+            setStatus(
+                "トン数は小数3桁まで",
+                true
+            );
+
+            return;
+        }
+
+        await Excel.run(async (context) => {
+
+            const sheet =
+                context.workbook.worksheets.getItem(
+                    "受注一覧"
+                );
+
+            const address =
+                target.address
+                    .split("!")
+                    .pop();
+
+            const cell =
+                sheet.getRange(address);
+
+            cell.setValue(value);
+
+            if (
+                mode === "ton"
+            ) {
+
+                cell.setNumberFormat([
+                    ["0.000"]
+                ]);
+
+            } else {
+
+                cell.setNumberFormat([
+                    ["0"]
+                ]);
+            }
+
+            /*
+             * 次セルへ移動
+             */
+            const nextCell =
+                cell.getOffsetRange(
+                    0,
+                    1
+                );
+
+            nextCell.select();
+
+            await context.sync();
+
+        });
+
+        setStatus(
+            "入力完了"
+        );
+
+    } catch(e) {
+
+        console.error(e);
+
+        setStatus(
+            "ERROR : " + e.message,
+            true
+        );
+    }
+}
+
+function setStatus(
+    message,
+    isError = false
+) {
+
+    const status =
+        document.getElementById("status");
+
+    if (!status) return;
+
+    status.textContent =
+        message;
+
+    status.className =
+        isError
+            ? "error"
+            : "";
+}
