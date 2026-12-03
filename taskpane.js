@@ -77,40 +77,57 @@ console.log("address:", range.address);
 
         await context.sync();
 
-        const rowLabel =
-            labelRange.texts.flat().join(" ");
 
-        /*
-         * 生産第一トン数
-         * 行9は編集禁止
-         */
-        if (
-            rowLabel.includes("トン数") &&
-            rowNumber === 9
-        ) {
+const rowNumber = range.rowIndex + 1;
 
-            setStatus(
-                "生産第一のトン数は入力できません",
-                `ROW:${rowNumber} LABEL:${rowLabel}`
-                true
-            );
+// 生産第一トン数（入力禁止）
+if (rowNumber === 9) {
 
-            updateDisplay();
-            return;
-        }
+    setStatus(
+        "生産第一のトン数は入力できません",
+        true
+    );
 
-        /*
-         * トン数
-         */
-        if (rowLabel.includes("トン数")) {
+    updateDisplay();
+    return;
+}
 
-            mode = "ton";
-        }
+// トン数行
+const tonRows = [
+    20,
+    31,
+    42,
+    53
+];
 
-        /*
-         * 残数
-         */
-        else if (rowLabel.includes("残数")) {
+// 残数行
+const remainRows = [
+    15,
+    26,
+    37,
+    48,
+    59
+];
+
+if (tonRows.includes(rowNumber)) {
+
+    mode = "ton";
+
+}
+else if (remainRows.includes(rowNumber)) {
+
+    mode = "remain";
+
+}
+else {
+
+    setStatus(
+        "対象セルではありません",
+        true
+    );
+
+    updateDisplay();
+    return;
 
             mode = "remain";
         }
