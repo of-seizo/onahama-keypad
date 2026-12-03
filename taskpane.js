@@ -71,87 +71,14 @@ function bindButtons() {
         .onclick = commitValue;
 }
 
-async function refreshSelection() {
-
-    await Excel.run(async (context) => {
-
-        const range =
-            context.workbook.getSelectedRange();
-
-        range.load([
-            "address",
-            "rowIndex",
-            "columnIndex"
-        ]);
-
-        await context.sync();
-
-        const row =
-            range.rowIndex + 1;
-
-        const col =
-            range.columnIndex + 1;
-
-        let currentMode = "対象外";
-
-        // 生産第一
-        if (
-            row >= 6 &&
-            row <= 55
-        ) {
-
-            // D,F,H...
-            if (col % 2 === 0) {
-
-                mode = "remain";
-                currentMode = "残数";
-
-            } else {
-
-                mode = null;
-                currentMode =
-                    "生産第一トン数禁止";
-            }
-        }
-
-        // 生産第二
-        else if (
-            row >= 57 &&
-            row <= 96
-        ) {
-
-            if (col % 2 === 0) {
-
-                mode = "remain";
-                currentMode = "残数";
-
-            } else {
-
-                mode = "ton";
-                currentMode = "トン数";
-            }
-
-        } else {
-
-            mode = null;
-        }
-
-        target = {
-            address: range.address
-        };
-
-        setStatus(
-            `セル:${range.address}
-             行:${row}
-             列:${col}
-             判定:${currentMode}`
+`アドレス:${range.address}
+行:${row}
+列:${col}`
         );
 
-        updateDisplay();
-
     });
-}
 
+}
 function append(key) {
 
     if (!mode) return;
