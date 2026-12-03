@@ -63,21 +63,6 @@ console.log("address:", range.address);
             return;
         }
 
-        const rowNumber = range.rowIndex + 1;
-
-        const labelRange =
-            sheet.getRangeByIndexes(
-                range.rowIndex,
-                0,
-                1,
-                2
-            );
-
-        labelRange.load("texts");
-
-        await context.sync();
-
-
 const rowNumber = range.rowIndex + 1;
 
 // 生産第一トン数（入力禁止）
@@ -164,6 +149,9 @@ else {
                 : "残数入力（整数のみ）"
         );
 setStatus(
+    `行:${rowNumber} モード:${mode ?? "対象外"}`
+);
+        setStatus(
     `行:${rowNumber} モード:${mode ?? "対象外"}`
 );
         updateDisplay();
