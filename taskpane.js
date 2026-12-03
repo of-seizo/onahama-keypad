@@ -27,22 +27,37 @@ Office.onReady((info) => {
 
         try {
 
-            await refreshSelection();
+async function refreshSelection() {
 
-        }
-        catch (e) {
+    await Excel.run(async (context) => {
 
-            console.error(e);
+        const range =
+            context.workbook.getSelectedRange();
 
-            setStatus(
-                "ERROR: " + e.message,
-                true
-            );
-        }
+        range.load([
+            "address",
+            "rowIndex",
+            "columnIndex"
+        ]);
 
-    }, 1000);
+        await context.sync();
 
-});
+        const row =
+            range.rowIndex + 1;
+
+        const col =
+            range.columnIndex + 1;
+
+        setStatus(
+            `アドレス:${range.address}
+行:${row}
+列:${col}`
+        );
+
+    });
+
+}
+            
 function bindButtons() {
 
     document
