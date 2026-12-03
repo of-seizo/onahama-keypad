@@ -2,15 +2,26 @@ let buffer = "";
 let target = null;
 let mode = null;
 
-Office.onReady(async (info) => {
+Office.onReady((info) => {
+
+    const status =
+        document.getElementById("status");
+
+    status.textContent =
+        "Office起動";
 
     if (info.host !== Office.HostType.Excel) {
+
+        status.textContent =
+            "Excelではありません";
+
         return;
     }
 
-    bindButtons();
+    status.textContent =
+        "Excel接続OK";
 
-    await refreshSelection();
+    bindButtons();
 
     setInterval(async () => {
 
@@ -18,19 +29,20 @@ Office.onReady(async (info) => {
 
             await refreshSelection();
 
-        } catch (e) {
+        }
+        catch (e) {
 
             console.error(e);
 
             setStatus(
-                "ERROR : " + e.message,
+                "ERROR: " + e.message,
                 true
             );
         }
 
-    }, 500);
-});
+    }, 1000);
 
+});
 function bindButtons() {
 
     document
