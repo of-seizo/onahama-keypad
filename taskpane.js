@@ -76,155 +76,21 @@ async function refreshSelection() {
 
     await Excel.run(async (context) => {
 
-        const sheet =
-            context.workbook.worksheets.getActiveWorksheet();
-
         const range =
             context.workbook.getSelectedRange();
-
-        sheet.load("name");
 
         range.load([
             "address",
             "rowIndex",
-            "columnIndex",
-            "values"
+            "columnIndex"
         ]);
 
         await context.sync();
 
-        target = null;
-        mode = null;
-
-        if (sheet.name !== "受注一覧") {
-
-            setStatus(
-                "受注一覧シートで使用してください",
-                true
-            );
-
-            updateDisplay();
-
-            return;
-        }
-
-        const row =
-            range.rowIndex + 1;
-
-        const col =
-            range.columnIndex + 1;
-
-        /*
-         * C列以降のみ対象
-         */
-        if (col < 3) {
-
-            setStatus(
-                "入力対象外列",
-                true
-            );
-
-            updateDisplay();
-
-            return;
-        }
-
-        /*
-         * 奇数列=C,E,G...
-         * 偶数列=D,F,H...
-         */
-        const isTonColumn =
-            col % 2 === 1;
-
-        const isRemainColumn =
-            col % 2 === 0;
-
-        /*
-         * 生産第一
-         */
-        if (
-            row >= 6 &&
-            row <= 55
-        ) {
-
-            if (isRemainColumn) {
-
-                mode = "remain";
-
-            } else {
-
-                setStatus(
-                    "生産第一は残数のみ入力可能",
-                    true
-                );
-
-                updateDisplay();
-
-                return;
-            }
-        }
-
-        /*
-         * 生産第二
-         */
-        else if (
-            row >= 57 &&
-            row <= 96
-        ) {
-
-            if (isTonColumn) {
-
-                mode = "ton";
-
-            } else {
-
-                mode = "remain";
-            }
-        }
-
-        else {
-
-            setStatus(
-                "対象外行",
-                true
-            );
-
-            updateDisplay();
-
-            return;
-        }
-
-        target = {
-            address: range.address
-        };
-
-        const value =
-            range.values[0][0];
-
-        if (
-            value !== null &&
-            value !== undefined &&
-            value !== ""
-        ) {
-
-            buffer =
-                String(value);
-
-        } else {
-
-            buffer = "";
-        }
-
         setStatus(
-            `行:${row} 列:${col} ${
-                mode === "ton"
-                    ? "トン数"
-                    : "残数"
-            }`
+            "選択:" +
+            range.address
         );
-
-        updateDisplay();
-
     });
 }
 
