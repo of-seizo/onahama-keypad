@@ -411,25 +411,23 @@ async function commitValue() {
                     .split("!")
                     .pop();
 
-            const cell =
-                sheet.getRange(address);
+const cell =
+    sheet.getRange(address);
 
-            cell.setValue(value);
+cell.setValue(value);
 
-            if (
-                mode === "ton"
-            ) {
+if (mode === "ton") {
 
-                cell.setNumberFormat([
-                    ["0.000"]
-                ]);
+    cell.setNumberFormat([
+        ["0.000"]
+    ]);
 
-            } else {
+} else {
 
-                cell.setNumberFormat([
-                    ["0"]
-                ]);
-            }
+    cell.setNumberFormat([
+        ["0"]
+    ]);
+}
 
             /*
              * 次セルへ移動
