@@ -27,6 +27,23 @@ Office.onReady((info) => {
 
         try {
 
+            await refreshSelection();
+
+        }
+        catch (e) {
+
+            console.error(e);
+
+            setStatus(
+                "ERROR: " + e.message,
+                true
+            );
+        }
+
+    }, 1000);
+
+});
+
 async function refreshSelection() {
 
     await Excel.run(async (context) => {
