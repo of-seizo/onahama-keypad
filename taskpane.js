@@ -19,7 +19,27 @@ Office.onReady(async (info) => {
 
     await refreshSelection();
 
-    setInterval(refreshSelection, 1000);
+   Office.context.document.addHandlerAsync(
+    Office.EventType.DocumentSelectionChanged,
+    async () => {
+
+        try {
+
+            await refreshSelection();
+
+        }
+        catch (e) {
+
+            console.error(e);
+
+            setStatus(
+                "ERROR : " + e.message,
+                true
+            );
+        }
+
+    }
+);
 
 });
 
@@ -69,8 +89,6 @@ async function refreshSelection() {
 
     try {
 
-        document.getElementById("status").textContent =
-            "refreshSelection実行";
 
         await Excel.run(async (context) => {
 
