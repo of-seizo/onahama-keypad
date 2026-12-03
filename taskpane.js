@@ -91,6 +91,7 @@ async function refreshSelection() {
             range.address
         );
     });
+
 }
 
 function append(key) {
