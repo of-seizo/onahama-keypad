@@ -163,7 +163,9 @@ else {
                 ? "トン数入力（小数3桁）"
                 : "残数入力（整数のみ）"
         );
-
+setStatus(
+    `行:${rowNumber} モード:${mode ?? "対象外"}`
+);
         updateDisplay();
     });
 }
