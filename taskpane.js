@@ -67,6 +67,9 @@ function bindButtons() {
 
 async function refreshSelection() {
 
+    document.getElementById("status").textContent =
+        "refreshSelection実行";
+
     await Excel.run(async (context) => {
 
         const sheet =
