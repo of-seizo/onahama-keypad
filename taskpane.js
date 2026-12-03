@@ -33,8 +33,14 @@ function bindButtons() {
 
 async function refreshSelection() {
 
-    console.log("row:", rowNumber);
-console.log("label:", rowLabel);
+    console.log(
+    "address=" + range.address
+);
+
+console.log(
+    "row=" + (range.rowIndex + 1)
+);
+    
 console.log("address:", range.address);
     await Excel.run(async (context) => {
 
