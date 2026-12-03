@@ -33,19 +33,13 @@ function bindButtons() {
 
 async function refreshSelection() {
 
-    console.log(
-    "address=" + range.address
-);
-
-console.log(
-    "row=" + (range.rowIndex + 1)
-);
-    
-console.log("address:", range.address);
     await Excel.run(async (context) => {
 
-        const sheet = context.workbook.worksheets.getActiveWorksheet();
-        const range = context.workbook.getSelectedRange();
+        const sheet =
+            context.workbook.worksheets.getActiveWorksheet();
+
+        const range =
+            context.workbook.getSelectedRange();
 
         sheet.load("name");
 
@@ -64,73 +58,71 @@ console.log("address:", range.address);
 
         if (sheet.name !== "受注一覧") {
 
-            setStatus("受注一覧シートで使用してください", true);
-            updateDisplay();
-            return;
-        }
-
-const rowNumber = range.rowIndex + 1;
-
-// 生産第一トン数（入力禁止）
-if (rowNumber === 9) {
-
-    setStatus(
-        "生産第一のトン数は入力できません",
-        true
-    );
-
-    updateDisplay();
-    return;
-}
-
-// トン数行
-const tonRows = [
-    20,
-    31,
-    42,
-    53
-];
-
-// 残数行
-const remainRows = [
-    15,
-    26,
-    37,
-    48,
-    59
-];
-
-if (tonRows.includes(rowNumber)) {
-
-    mode = "ton";
-
-}
-else if (remainRows.includes(rowNumber)) {
-
-    mode = "remain";
-
-}
-else {
-
-    setStatus(
-        "対象セルではありません",
-        true
-    );
-
-    updateDisplay();
-    return;
-
-            mode = "remain";
-        }
-
-        else {
-
             setStatus(
-                "トン数または残数セルを選択してください",
+                "受注一覧シートで使用してください",
                 true
             );
 
             updateDisplay();
+
+            return;
+        }
+
+        const rowNumber =
+            range.rowIndex + 1;
+
+        // デバッグ表示
+        setStatus(
+            `選択:${range.address} 行:${rowNumber}`
+        );
+
+        // 生産第一トン数
+        if (rowNumber === 9) {
+
+            setStatus(
+                "生産第一トン数は入力不可",
+                true
+            );
+
+            updateDisplay();
+
+            return;
+        }
+
+        const tonRows = [
+            20,
+            31,
+            42,
+            53
+        ];
+
+        const remainRows = [
+            15,
+            26,
+            37,
+            48,
+            59
+        ];
+
+        if (tonRows.includes(rowNumber)) {
+
+            mode = "ton";
+
+        }
+        else if (remainRows.includes(rowNumber)) {
+
+            mode = "remain";
+
+        }
+        else {
+
+            setStatus(
+                `対象外 行:${rowNumber}`,
+                true
+            );
+
+            updateDisplay();
+
             return;
         }
 
@@ -142,8 +134,8 @@ else {
             range.values[0][0];
 
         if (
-            typeof value === "number" ||
-            !isNaN(Number(value))
+            value !== null &&
+            value !== ""
         ) {
 
             buffer = String(value);
@@ -151,16 +143,12 @@ else {
 
         setStatus(
             mode === "ton"
-                ? "トン数入力（小数3桁）"
-                : "残数入力（整数のみ）"
+            ? "トン数入力"
+            : "残数入力"
         );
-setStatus(
-    `行:${rowNumber} モード:${mode ?? "対象外"}`
-);
-        setStatus(
-    `行:${rowNumber} モード:${mode ?? "対象外"}`
-);
+
         updateDisplay();
+
     });
 }
 
