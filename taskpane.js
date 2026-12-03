@@ -1,6 +1,7 @@
 let buffer = "";
 let target = null;
 let mode = null;
+let currentSection = "";
 
 Office.onReady(async (info) => {
 
@@ -8,18 +9,10 @@ Office.onReady(async (info) => {
         return;
     }
 
-    setStatus("Excel接続完了");
-
     bindButtons();
 
-    try {
-        await refreshSelection();
-    } catch (e) {
-        console.error(e);
-        setStatus("初期化エラー", true);
-    }
+    await refreshSelection();
 
-    // 1秒ごとに監視
     setInterval(async () => {
 
         try {
@@ -35,33 +28,31 @@ Office.onReady(async (info) => {
 
 function bindButtons() {
 
-    document.querySelectorAll("[data-key]").forEach(btn => {
+    document
+        .querySelectorAll("[data-key]")
+        .forEach(btn => {
 
-        btn.onclick = () => {
-            append(btn.dataset.key);
-        };
+            btn.onclick = () => {
+                append(btn.dataset.key);
+            };
 
-    });
+        });
 
-    const dot = document.getElementById("dot");
-    if (dot) {
-        dot.onclick = () => append(".");
-    }
+    document
+        .getElementById("dot")
+        .onclick = () => append(".");
 
-    const clear = document.getElementById("clear");
-    if (clear) {
-        clear.onclick = clearBuffer;
-    }
+    document
+        .getElementById("clear")
+        .onclick = clearBuffer;
 
-    const back = document.getElementById("back");
-    if (back) {
-        back.onclick = backspace;
-    }
+    document
+        .getElementById("back")
+        .onclick = backspace;
 
-    const commit = document.getElementById("commit");
-    if (commit) {
-        commit.onclick = commitValue;
-    }
+    document
+        .getElementById("commit")
+        .onclick = commitValue;
 }
 
 async function refreshSelection() {
@@ -85,18 +76,86 @@ async function refreshSelection() {
 
         await context.sync();
 
-        const rowNumber =
-            range.rowIndex + 1;
-
-        // デバッグ表示
-        setStatus(
-            `シート:${sheet.name} 行:${rowNumber}`
-        );
-
         target = null;
         mode = null;
 
-        if (sheet.name !== "受注一覧") {
+        if (
+            sheet.name !== "受注一覧"
+        ) {
+
+            setStatus(
+                "受注一覧シートで使用してください",
+                true
+            );
+
+            updateDisplay();
+
+            return;
+        }
+
+        const row =
+            range.rowIndex;
+
+        const labelCell =
+            sheet.getCell(row, 0);
+
+        labelCell.load("text");
+
+        await context.sync();
+
+        const label =
+            String(labelCell.text || "");
+
+        /*
+         * 現在どこのブロックか判定
+         */
+
+        for (let r = row; r >= 0; r--) {
+
+            const check =
+                sheet.getCell(r, 0);
+
+            check.load("text");
+
+            await context.sync();
+
+            const text =
+                String(check.text || "");
+
+            if (
+                text.includes("生産第一")
+            ) {
+
+                currentSection =
+                    "FIRST";
+
+                break;
+            }
+
+            if (
+                text.includes("生産第二")
+            ) {
+
+                currentSection =
+                    "SECOND";
+
+                break;
+            }
+        }
+
+        /*
+         * 生産第一 トン数
+         */
+
+        if (
+            currentSection === "FIRST" &&
+            label.includes("トン数")
+        ) {
+
+            setStatus(
+                "生産第一のトン数は入力不可",
+                true
+            );
 
             updateDisplay();
 
@@ -104,21 +163,34 @@ async function refreshSelection() {
         }
 
         /*
-         * まずはテスト
-         * 行15と20だけ対象
+         * 残数
          */
 
-        if (rowNumber === 15) {
+        if (
+            label.includes("残数")
+        ) {
 
             mode = "remain";
-
         }
-        else if (rowNumber === 20) {
+
+        /*
+         * 生産第二以降のトン数
+         */
+
+        else if (
+            currentSection !== "FIRST" &&
+            label.includes("トン数")
+        ) {
 
             mode = "ton";
-
         }
+
         else {
+
+            setStatus(
+                `対象外 (${label})`,
+                true
+            );
 
             updateDisplay();
 
@@ -134,17 +206,24 @@ async function refreshSelection() {
 
         if (
             value !== null &&
-            value !== undefined &&
             value !== ""
         ) {
 
-            buffer = String(value);
+            buffer =
+                String(value);
 
         } else {
 
             buffer = "";
-
         }
+
+        setStatus(
+
+            mode === "ton"
+            ? "トン数入力"
+            : "残数入力"
+
+        );
 
         updateDisplay();
 
@@ -154,9 +233,7 @@ async function refreshSelection() {
 
 function append(key) {
 
-    if (!mode) {
-        return;
-    }
+    if (!mode) return;
 
     if (
         key === "." &&
@@ -203,53 +280,38 @@ function clearBuffer() {
 
 function backspace() {
 
-    buffer = buffer.slice(0, -1);
+    buffer =
+        buffer.slice(0, -1);
 
     updateDisplay();
 }
 
 function updateDisplay() {
 
-    const modeElement =
-        document.getElementById("mode");
+    document
+        .getElementById("mode")
+        .textContent =
 
-    const valueElement =
-        document.getElementById("value");
+        mode === "ton"
+            ? "トン数"
+            : mode === "remain"
+            ? "残数"
+            : "対象外";
 
-    if (modeElement) {
+    document
+        .getElementById("value")
+        .textContent =
+        buffer || "-";
 
-        modeElement.textContent =
-            mode === "ton"
-                ? "トン数"
-                : mode === "remain"
-                ? "残数"
-                : "対象外";
-    }
+    document
+        .getElementById("dot")
+        .disabled =
+        mode !== "ton";
 
-    if (valueElement) {
-
-        valueElement.textContent =
-            buffer || "-";
-    }
-
-    const dot =
-        document.getElementById("dot");
-
-    if (dot) {
-
-        dot.disabled =
-            mode !== "ton";
-    }
-
-    const commit =
-        document.getElementById("commit");
-
-    if (commit) {
-
-        commit.disabled =
-            !target;
-    }
-
+    document
+        .getElementById("commit")
+        .disabled =
+        !target;
 }
 
 async function commitValue() {
@@ -258,17 +320,45 @@ async function commitValue() {
         !target ||
         buffer === ""
     ) {
-
         return;
     }
 
     const value =
         Number(buffer);
 
-    if (!Number.isFinite(value)) {
+    if (
+        value < 0
+    ) {
 
         setStatus(
-            "数値を入力してください",
+            "0以上を入力してください",
+            true
+        );
+
+        return;
+    }
+
+    if (
+        mode === "remain" &&
+        !Number.isInteger(value)
+    ) {
+
+        setStatus(
+            "残数は整数のみ",
+            true
+        );
+
+        return;
+    }
+
+    if (
+        mode === "ton" &&
+        !/^[0-9]+(\.[0-9]{0,3})?$/
+            .test(buffer)
+    ) {
+
+        setStatus(
+            "小数3桁まで",
             true
         );
 
@@ -292,12 +382,27 @@ async function commitValue() {
 
         cell.setValue(value);
 
-        await context.sync();
+        if (
+            mode === "ton"
+        ) {
 
+            cell.setNumberFormat([
+                ["0.000"]
+            ]);
+
+        } else {
+
+            cell.setNumberFormat([
+                ["0"]
+            ]);
+        }
+
+        await context.sync();
     });
 
-    setStatus("入力完了");
-
+    setStatus(
+        "入力完了"
+    );
 }
 
 function setStatus(
@@ -306,11 +411,9 @@ function setStatus(
 ) {
 
     const status =
-        document.getElementById("status");
-
-    if (!status) {
-        return;
-    }
+        document.getElementById(
+            "status"
+        );
 
     status.textContent =
         message;
